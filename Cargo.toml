@@ -1,0 +1,18 @@
+[package]
+name = "tinycvt"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anyhow = "1"
+foreign-types = "0.3"
+minicbor = { version = "2", features = ["alloc"] }
+openssl = { version = "0.10.81", features = ["vendored"] }
+openssl-sys = "0.9"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
