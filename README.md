@@ -1,7 +1,7 @@
 # tinycvt
 
 `tinycvt` verifies direct COSE_Sign1 signatures in a single Rust executable.
-It streams the payload through a fixed-size buffer and bundles OpenSSL for
+It streams the payload through a fixed-size buffer and uses OpenSSL for
 signature and certificate path verification.
 
 ```sh
@@ -31,21 +31,32 @@ indirect/hash-envelope verification are out of scope.
 
 ## Build and test
 
-With Rust, a C compiler, `make`, and Perl:
+By default `tinycvt` links the system OpenSSL 3 libraries, which must also be
+present at runtime. Building needs Rust, a C compiler, `pkg-config`, and the
+OpenSSL development headers:
 
 ```sh
 cargo test --locked
 cargo build --locked --release
 ```
 
-For a fully static x86-64 Linux binary, use a Rust toolchain with the
-`x86_64-unknown-linux-musl` target and a musl C compiler (named `musl-gcc`
-here):
+To bundle OpenSSL into the executable instead, enable the `vendored` feature.
+This additionally needs `make` and Perl, and produces a larger binary with no
+OpenSSL runtime dependency:
+
+```sh
+cargo build --locked --release --features vendored
+```
+
+For a fully static x86-64 Linux binary, combine `vendored` with a Rust
+toolchain that has the `x86_64-unknown-linux-musl` target and a musl C
+compiler (named `musl-gcc` here):
 
 ```sh
 CC_x86_64_unknown_linux_musl=musl-gcc \
 CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=musl-gcc \
-cargo build --locked --release --target x86_64-unknown-linux-musl
+cargo build --locked --release --features vendored \
+  --target x86_64-unknown-linux-musl
 ```
 
 The static binary is written to

@@ -7,8 +7,12 @@ edition = "2021"
 anyhow = "1"
 foreign-types = "0.3"
 minicbor = { version = "2", features = ["alloc"] }
-openssl = { version = "0.10.81", features = ["vendored"] }
+openssl = "0.10.81"
 openssl-sys = "0.9"
+
+[features]
+# Build and statically link OpenSSL instead of using the system library.
+vendored = ["openssl/vendored"]
 
 [profile.release]
 opt-level = "s"
